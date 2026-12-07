@@ -1,8 +1,14 @@
-# SDTry · 单张 RTX 4090 投机解码演练
+# SDTry · 单张 L40 / RTX 4090 投机解码演练
 
 用同一份 Qwen3-4B BF16 权重，先运行普通自回归解码（AR），再启用为该模型训练的 DFlash-b16 草稿头。每个验证块最多送验 15 个草稿 token。项目复用主实验的流式客户端、日志校验、逐 token 比对和指标计算，可以用一张卡演练从机器部署到报告复算的全过程。[目标模型](https://huggingface.co/Qwen/Qwen3-4B) · [DFlash 模型卡](https://huggingface.co/z-lab/Qwen3-4B-DFlash-b16)
 
 ## 从 Git 开始
+
+**Linux 原生运行（L40）**。在数据盘的仓库目录执行 `GPU_ID=0 SDTRY_RUNTIME=native bash run.sh`。脚本在 `.cache/` 中安装 Python 3.12、vLLM 0.22.0 CUDA 12.9 版及对应 PyTorch。较早的数据中心驱动使用 NVIDIA 官方兼容库，仅在实验进程中加载。需要可运行的 Python/pip（支持 `/opt/conda/bin/python`）、curl、dpkg-deb、flock 和 NVIDIA 驱动。运行环境、模型缓存和结果均位于项目数据盘。可通过 `HF_ENDPOINT` 配置模型下载入口，通过 `SDTRY_PYPI` 选择 Python 包索引。
+
+原生模式在本机生成 60 条短题（数学、代码、对话各 20 条）和两档库存计算任务，使用 `requests/generated.sha256` 校验。两档均为 8 条不同输入，保留 1024/256/并发 1、2048/1024/并发 8 两个负载格和全部冷暖重复。对比结果须注明输入来源为 `generated`。服务仅在回环端口 18031 监听，可用 `SDTRY_PORT` 覆盖。
+
+**Docker 运行（原主实验输入）**。默认入口 `bash run.sh` 在 Docker 可用时使用以下路径，否则选择原生运行。
 
 准备 Linux x86-64、空闲的 24 GB RTX 4090、Git、Docker Engine 和可用的 NVIDIA Container Toolkit。宿主驱动须能运行锁定的 vLLM 容器。首次运行需要访问 GitHub、Docker Hub、Hugging Face 及其权重下载服务，并有权读取主实验仓库。请为 Docker 镜像、两份模型和缓存预留数十 GB 磁盘空间。
 

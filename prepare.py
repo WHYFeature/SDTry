@@ -1,6 +1,7 @@
 """Freeze Qwen chat requests from the pinned SD worktree, using the official template."""
 import hashlib
 import json
+import os
 from pathlib import Path
 
 from jinja2.sandbox import ImmutableSandboxedEnvironment
@@ -39,6 +40,27 @@ def shorten(text, length, encode):
     raise ValueError(f"could not fit {length} tokens")
 
 
+def generated_inputs():
+    """Public arithmetic exercises with no dependency on a corpus or private data."""
+    smoke, references = [], []
+    for i in range(1, 21):
+        for task, prompt in (
+            ("math", f"求从 {i} 到 {i + 12} 的所有整数之和，给出计算式。"),
+            ("code", f"写一个 Python 函数返回列表中所有能被 {i + 1} 整除的整数，给一个示例。"),
+            ("dialogue", f"我有 {i + 10} 分钟整理书架。请给我两步建议。"),
+        ):
+            smoke.append(dict(id=f"generated-{task}-{i:02}", task=task,
+                              messages=[{"role": "user", "content": prompt}]))
+    for i in range(1, 9):
+        # Include the facts needed to answer before the trimmable reference material.
+        header = f"仓库起始库存 {20 * i} 件，每天入库 {i + 3} 件、出库 {i} 件。以下为历史盘点记录。\n"
+        ledger = "\n".join(f"记录 {n}：库位 {n % 31}，盘点数量 {(n * 17 + i) % 83} 件。" for n in range(1, 400))
+        question = "\n\n问题：按给定出入库规则，计算十天后的库存，解释计算方法并验证结果。"
+        references.append(dict(id=f"generated-ledger-{i:02}", task="math", license="CC0-1.0",
+                               messages=[{"role": "user", "content": header + ledger + question}]))
+    return smoke, references
+
+
 def freeze(source, tokenizer_dir, destination):
     tokenizer = Tokenizer.from_file(str(tokenizer_dir / "tokenizer.json"))
     template_text = json.loads((tokenizer_dir / "tokenizer_config.json").read_bytes())["chat_template"]
@@ -51,10 +73,13 @@ def freeze(source, tokenizer_dir, destination):
     def read(name):
         return [json.loads(line) for line in (source / name).read_bytes().splitlines()]
 
-    smoke = read("smoke.jsonl")
+    if source is None:
+        smoke, originals = generated_inputs()
+    else:
+        smoke = read("smoke.jsonl")
+        originals = [r for r in read("performance.jsonl") if r["task"] == "math" and r["target_tokens"] == 8192]
     if any(sum(row["task"] == task for row in smoke) != 20 for task in ("math", "code", "dialogue")) or len(smoke) != 60:
         raise ValueError("expected 60 frozen smoke samples")
-    originals = [r for r in read("performance.jsonl") if r["task"] == "math" and r["target_tokens"] == 8192]
     if len(originals) != 8:
         raise ValueError("expected eight math references")
     performance, cells = [], []
@@ -92,7 +117,10 @@ def prepare_models():
         paths.append(Path(snapshot_download(repo, revision=sha, allow_patterns=[
             "*.safetensors", "*.json", "*.jinja", "merges.txt", "vocab.txt", "*.model"
         ])))
-    frozen = freeze(Path("/source"), paths[0], ROOT / "requests")
-    if frozen != (ROOT / "requests/manifest.sha256").read_bytes():
+    generated = os.environ.get("SDTRY_WORKLOAD") == "generated"
+    source = None if generated else Path(os.environ.get("SDTRY_SOURCE", "/source"))
+    frozen = freeze(source, paths[0], ROOT / "requests")
+    lock = "generated.sha256" if generated else "manifest.sha256"
+    if frozen != (ROOT / "requests" / lock).read_bytes():
         raise RuntimeError("生成的请求与已提交的冻结哈希不一致")
     return paths

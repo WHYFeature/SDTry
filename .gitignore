@@ -19,6 +19,7 @@ logs/
 handoff/
 requests/*
 !requests/manifest.sha256
+!requests/generated.sha256
 *.jsonl
 !metrics/fixtures/case*/sent.jsonl
 !metrics/fixtures/case*/requests.jsonl

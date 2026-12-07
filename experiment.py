@@ -31,14 +31,16 @@ from reporting import rebuild
 def hardware():
     import torch
     if torch.cuda.device_count() != 1:
-        raise RuntimeError("容器应只看到一张 GPU，请检查 GPU_ID 与 NVIDIA Container Toolkit")
+        raise RuntimeError("实验进程应只看到一张 GPU，请检查 GPU_ID 和 NVIDIA 运行环境")
     name = torch.cuda.get_device_name()
     free, total = torch.cuda.mem_get_info()
-    if "4090" not in name or not torch.cuda.is_bf16_supported() or free < total * 0.90:
-        raise RuntimeError(f"需要空闲的 BF16 RTX 4090，当前 {name}, {free/2**30:.1f}/{total/2**30:.1f} GiB")
+    budget = float(os.environ.get("SDTRY_GPU_FRACTION", "0.85"))
+    if not 0 < budget < 1 or not torch.cuda.is_bf16_supported() or total < 22 * 2**30 or free < total * budget + 2**30:
+        raise RuntimeError(f"需要 BF16 和充足显存，预算 {budget:.0%} 另加 1 GiB 余量；当前 {name}, {free/2**30:.1f}/{total/2**30:.1f} GiB")
     if (torch.ones(2, device="cuda") + 1).sum().item() != 4:
         raise RuntimeError("CUDA 算子自检失败")
-    return dict(gpu=name, free_bytes=free, total_bytes=total, torch=str(torch.__version__),
+    return dict(gpu=name, free_bytes=free, total_bytes=total, gpu_memory_utilization=budget,
+                visible_devices=os.environ.get("CUDA_VISIBLE_DEVICES"), torch=str(torch.__version__),
                 cuda=torch.version.cuda, driver=subprocess.check_output(
                     ["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader"], text=True).strip(),
                 engine=ENGINE, node=os.environ["SDTRY_HOST"], image=os.environ["SDTRY_IMAGE"],
@@ -50,8 +52,8 @@ def service(directory, model_paths, draft, warm):
     histogram = directory / "rounds.bin"
     histogram.write_bytes(bytes(SIZE))
     args = ["vllm", "serve", str(model_paths[0]), "--served-model-name", TARGET, "--host", "127.0.0.1",
-            "--port", "8000", "--dtype", "bfloat16", "--tensor-parallel-size", "1",
-            "--max-model-len", "4096", "--max-num-seqs", "8", "--gpu-memory-utilization", "0.85",
+            "--port", ENDPOINT.rsplit(":", 1)[1], "--dtype", "bfloat16", "--tensor-parallel-size", "1",
+            "--max-model-len", "4096", "--max-num-seqs", "8", "--gpu-memory-utilization", os.environ.get("SDTRY_GPU_FRACTION", "0.85"),
             "--enforce-eager", "--attention-backend", "FLASH_ATTN", "--generation-config", "vllm",
             "--enable-prefix-caching" if warm else "--no-enable-prefix-caching"]
     if draft:
@@ -98,7 +100,8 @@ def manifest(draft, warm, profile, machine):
     common = read_json(ROOT / "config/common.json")
     data = dict(model=dict(repo_id=TARGET, revision=TARGET_SHA, tokenizer_revision=TARGET_SHA),
                 drafter=dict(repo_id=DRAFT, revision=DRAFT_SHA, k=K) if draft else None,
-                profile=profile, mode="external:dflash" if draft else "ar", simulated=False,
+                workload=os.environ.get("SDTRY_WORKLOAD", "main"), profile=profile,
+                mode="external:dflash" if draft else "ar", simulated=False,
                 sampling=common["sampling_profiles"][profile], stop=common["stop"],
                 chat_template_kwargs=common["chat_template_kwargs"], transport=common["transport"],
                 cache=common["cache"]["warm" if warm else "cold"],
@@ -189,7 +192,7 @@ def experiment(out, state):
 
 
 if __name__ == "__main__":
-    out = Path("/results") / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    out = Path(os.environ.get("SDTRY_RESULTS", "/results")) / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     out.mkdir(parents=True)
     state = dict(status="incomplete", accepted_pairs=[], failed_pairs=[])
     try:

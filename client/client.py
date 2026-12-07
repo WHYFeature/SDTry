@@ -1,5 +1,6 @@
 """Replay frozen chat requests, retaining a durable journal of every attempt."""
 import asyncio
+import os
 from datetime import datetime, timezone
 from itertools import cycle, islice
 from pathlib import Path
@@ -36,7 +37,8 @@ def workload(manifest, scope, cell, rows):
     if rows is None:
         if scope == "fixture":
             raise ValueError("fixture replay requires explicit rows")
-        verify_manifest(ROOT / "requests/manifest.sha256")
+        lock = "generated.sha256" if os.environ.get("SDTRY_WORKLOAD") == "generated" else "manifest.sha256"
+        verify_manifest(ROOT / "requests" / lock)
         path = manifest_path(manifest["requests_ref"][scope])
         if path.resolve() != ROOT / "requests" / f"{scope}.jsonl":
             raise ValueError(f"{path}: request set is outside the freeze")
