@@ -158,6 +158,8 @@ def run_side(out, model_paths, machine, draft, warm, cell, repeat):
 def experiment(out, state):
     machine = hardware()
     write_json(out / "environment.json", machine)
+    if "SDTRY_CACHE" in os.environ and machine["image"].startswith("native-"):
+        shutil.copyfile(Path(os.environ["SDTRY_CACHE"]) / "native-packages.txt", out / "native-packages.txt")
     paths = prepare_models()
     shutil.copytree(ROOT / "requests", out / "requests")
     cells = read_json(ROOT / "requests/cells.json")

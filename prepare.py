@@ -114,6 +114,20 @@ def prepare_models():
     from settings import TARGET, TARGET_SHA, DRAFT, DRAFT_SHA
     paths = []
     for repo, sha in [(TARGET, TARGET_SHA), (DRAFT, DRAFT_SHA)]:
+        # A snapshot directory exists as soon as the first file arrives.
+        # Check the complete fixed inventory before allowing an offline hit.
+        from huggingface_hub.constants import HF_HUB_CACHE
+        cached = Path(HF_HUB_CACHE) / ("models--" + repo.replace("/", "--")) / "snapshots" / sha
+        required = {"config.json", "model.safetensors"}
+        if repo == TARGET:
+            index = cached / "model.safetensors.index.json"
+            required = {"config.json", "generation_config.json", "tokenizer.json", "tokenizer_config.json",
+                        "merges.txt", "vocab.json", index.name}
+            if index.is_file():
+                required.update(json.loads(index.read_bytes())["weight_map"].values())
+        if all((cached / name).is_file() for name in required):
+            paths.append(cached)
+            continue
         paths.append(Path(snapshot_download(repo, revision=sha, allow_patterns=[
             "*.safetensors", "*.json", "*.jinja", "merges.txt", "vocab.txt", "*.model"
         ])))

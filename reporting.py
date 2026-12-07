@@ -20,6 +20,9 @@ def rebuild(out):
     pairs = [out / name for name in state["accepted_pairs"]]
     dirs = [pair / method for pair in pairs for method in ("ar", "dflash")]
     report = build_report(dirs, load_slo(ROOT / "metrics/slo.json"))
+    manifest_path = dirs[0] / "manifest.json"
+    workload = read_json(manifest_path).get("workload", "main") if manifest_path.exists() else "unknown"
+    report["workload"] = workload
     by_id = {r["run_id"]: r for r in report["runs"]}
     rows, report["pairs"] = [], []
     for pair in pairs:
@@ -43,7 +46,7 @@ def rebuild(out):
     markdown = render_report(report) + "\n## 配对收益\n\n" + table(
         ["配对", "TPOT P50 降幅（比例）", "吞吐倍率", "平均接受长度"], rows)
     write_json(out / "metrics.json", report)
-    (out / "comparison.md").write_text(markdown + "\n", encoding="utf8")
+    (out / "comparison.md").write_text(markdown + f"\n\n输入集：`{workload}`。\n", encoding="utf8")
 
 
 if __name__ == "__main__":
