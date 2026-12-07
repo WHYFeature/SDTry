@@ -4,11 +4,12 @@
 
 ## 在服务器上运行
 
-需要 Linux、Git、curl、flock、Python 3.10、可用的 CUDA 12.4 驱动，以及一张有至少 3 GiB 空闲显存且支持 BF16 的 GPU。首次安装 PyTorch 及其依赖需要数 GB 缓存空间。先用 `nvidia-smi` 检查当前占用。服务器项目目录为 `/mnt/n0/sdu/SDTry`。
+需要 Linux、Git、curl、flock、Python 3.10、可用的 CUDA 12.4 驱动，以及一张有至少 3 GiB 空闲显存且支持 BF16 的 GPU。首次安装 PyTorch 及其依赖需要数 GB 缓存空间。先用 `nvidia-smi` 检查当前占用。在新机器上执行：
 
 ```bash
-cd /mnt/n0/sdu/SDTry
-PYTHON=/opt/conda/envs/py310/bin/python GPU_ID=0 bash run.sh
+git clone --branch main https://github.com/WHYFeature/SDTry.git
+cd SDTry
+PYTHON=python3.10 GPU_ID=0 bash run.sh
 ```
 
 默认从 Hugging Face 下载。该服务器可用以下镜像参数启动，全套文件仍须通过 binding/model.json 中的固定摘要。权重按 SHA-256 核验，配置和 tokenizer 按上游 Git blob ID 核验。
@@ -41,7 +42,7 @@ run_id=<替换为输出中的运行编号>
 
 ## Git 部署
 
-本地与远端是独立 Git 工作区。可在本地制作 `git bundle create <输出路径> main ^<远端已有提交>`，通过 SSH 将包传到远端的 `.cache/`，在远端执行 `git fetch .cache/incoming.bundle refs/heads/main && git merge --ff-only FETCH_HEAD`。用 `git rev-parse HEAD` 核对两端。连接凭据保存在仓库外。源码采用允许清单，提交前检查 `git diff --cached --name-only`；运行后检查 `git status --short` 和 `git ls-files`。
+团队源码和配置直接提交到 GitHub 的 `main`。已有检出在 `main` 上执行 `git pull --ff-only origin main` 更新，用 `git rev-parse HEAD` 核对运行版本。模型和请求集分别由下载脚本和生成脚本在运行机器上准备。已发布的[单卡验证报告](reports/20261207T095613273831Z/report.json)记录了验证时使用的代码提交、270 条请求的汇总及证据摘要。
 
 ## 解释范围
 
