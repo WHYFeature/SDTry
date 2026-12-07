@@ -1,0 +1,31 @@
+{
+  "seed": 42,
+  "device": "cuda:0",
+  "dtype": "bfloat16",
+  "tp": 1,
+  "attention": "eager",
+  "use_cache": false,
+  "concurrency": 1,
+  "block": 3,
+  "output_cap": 16,
+  "repeats": 3,
+  "open_rate_fractions": [
+    0.25,
+    0.75
+  ],
+  "arms": [
+    "ar",
+    "lookup",
+    "trained"
+  ],
+  "tasks": [
+    "math",
+    "code",
+    "chat"
+  ],
+  "prompts_per_task": 2,
+  "training_examples": 8,
+  "learning_rate": 0.002,
+  "temperature": 1,
+  "top_p": 0.95
+}
