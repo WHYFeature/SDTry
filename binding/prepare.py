@@ -29,7 +29,9 @@ def prepare():
         if matches(path, expected):
             continue
         tmp = path.with_suffix(".part")
-        url = f"{endpoint}/{SPEC['repo']}/resolve/{SPEC['revision']}/{name}"
+        # Some byte-identical mirrors use different Git revisions.
+        revision = os.getenv("SDTRY_MIRROR_REVISION", SPEC["revision"])
+        url = f"{endpoint}/{SPEC['repo']}/resolve/{revision}/{name}"
         subprocess.run(["curl", "-fLsS", "--connect-timeout", "15", "--max-time", "600",
                         "--retry", "3", "-o", str(tmp), url], check=True)
         if not matches(tmp, expected):

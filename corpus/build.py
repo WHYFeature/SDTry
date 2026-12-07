@@ -9,9 +9,11 @@ def digest(value):
 def build(tok, cfg):
     sets = {}
     seen = set()
-    for split, offset in [("smoke", 10), ("matrix", 30), ("train", 60)]:
+    for split, offset in [("smoke", 10), ("matrix", 100), ("train", 200)]:
         rows = []
         count = cfg["training_examples"] if split == "train" else len(cfg["tasks"]) * cfg["prompts_per_task"]
+        if split == "smoke":
+            count = len(cfg["tasks"]) * cfg["smoke_per_task"]
         for i in range(count):
             n = offset + i
             task = cfg["tasks"][i % len(cfg["tasks"])]

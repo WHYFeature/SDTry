@@ -24,6 +24,7 @@
     "chat"
   ],
   "prompts_per_task": 2,
+  "smoke_per_task": 20,
   "training_examples": 8,
   "learning_rate": 0.002,
   "temperature": 1,
