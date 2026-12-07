@@ -40,9 +40,30 @@ run_id=<替换为输出中的运行编号>
 .cache/venv/bin/python -m analysis.report "reports/$run_id/ledger.sqlite" | cmp - "reports/$run_id/report.json"
 ```
 
-## Git 部署
+## 通过 main 部署和回传
 
-团队源码和配置直接提交到 GitHub 的 `main`。已有检出在 `main` 上执行 `git pull --ff-only origin main` 更新，用 `git rev-parse HEAD` 核对运行版本。模型和请求集分别由下载脚本和生成脚本在运行机器上准备。已发布的[单卡验证报告](reports/20261207T095613273831Z/report.json)记录了验证时使用的代码提交、270 条请求的汇总及证据摘要。
+源码和配置在本地 `main` 提交后，用 `git push origin main` 发布。服务器在 SDTry 仓库的 `main` 上运行 `git pull --ff-only origin main` 部署。模型和请求集由脚本在运行机器上准备。
+
+实验报告也提交到同一个 `main`。在服务器设置 `run_id` 为已通过复算的运行编号，执行：
+
+```bash
+git switch main
+git pull --ff-only origin main
+report="reports/${run_id:?请设置运行编号}/report.json"
+git add -f -- "$report"
+git commit --only -m "Publish validated report $run_id" -- "$report"
+```
+
+服务器有 GitHub 写权限时，执行 `git push origin main`，再在本地执行 `git pull --ff-only origin main`。当前实验服务器通过本地已有的 GitHub 写权限回传。将 `SDTRY_SERVER_GIT_URL` 设为实验服务器仓库的 SSH URL，然后在本地执行：
+
+```bash
+git switch main
+git pull --ff-only origin main
+git pull --ff-only "$SDTRY_SERVER_GIT_URL" main
+git push origin main
+```
+
+回传后，服务器再执行 `git pull --ff-only origin main`。核对本地和服务器的 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/main` 的提交号。原始请求、证据、权重和日志继续由 Git 忽略。已发布的[单卡验证报告](reports/20261207T095613273831Z/report.json)记录了运行版本和证据摘要。
 
 ## 解释范围
 
