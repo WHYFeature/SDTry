@@ -1,0 +1,3 @@
+{"attempt":1,"phase":"warmup","request_index":0,"run_id":"ar-314113f8-abcdef01-20261205T10302","sample_id":"warmup-fixture","sent_at":0,"simulated":true}
+{"attempt":1,"phase":"measure","request_index":0,"run_id":"ar-314113f8-abcdef01-20261205T10302","sample_id":"fixture-0","sent_at":1,"simulated":true}
+{"attempt":1,"phase":"measure","request_index":1,"run_id":"ar-314113f8-abcdef01-20261205T10302","sample_id":"fixture-1","sent_at":5,"simulated":true}

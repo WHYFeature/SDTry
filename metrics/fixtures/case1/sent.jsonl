@@ -1,0 +1,6 @@
+{"attempt":1,"phase":"warmup","request_index":0,"run_id":"ar-314113f8-abcdef01-20261205T10301","sample_id":"warmup-fixture","sent_at":0,"simulated":true}
+{"attempt":1,"phase":"measure","request_index":0,"run_id":"ar-314113f8-abcdef01-20261205T10301","sample_id":"fixture-0","sent_at":1,"simulated":true}
+{"attempt":1,"phase":"measure","request_index":1,"run_id":"ar-314113f8-abcdef01-20261205T10301","sample_id":"fixture-1","sent_at":2,"simulated":true}
+{"attempt":1,"phase":"measure","request_index":2,"run_id":"ar-314113f8-abcdef01-20261205T10301","sample_id":"fixture-2","sent_at":3,"simulated":true}
+{"attempt":1,"phase":"measure","request_index":3,"run_id":"ar-314113f8-abcdef01-20261205T10301","sample_id":"fixture-3","sent_at":4,"simulated":true}
+{"attempt":1,"phase":"measure","request_index":4,"run_id":"ar-314113f8-abcdef01-20261205T10301","sample_id":"fixture-4","sent_at":5,"simulated":true}
