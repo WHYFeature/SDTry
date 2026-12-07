@@ -108,6 +108,7 @@ def manifest(draft, warm, profile, machine):
     data = dict(model=dict(repo_id=TARGET, revision=TARGET_SHA, tokenizer_revision=TARGET_SHA),
                 drafter=dict(repo_id=DRAFT, revision=DRAFT_SHA, k=K) if draft else None,
                 workload=os.environ.get("SDTRY_WORKLOAD", "main"), profile=profile,
+                batch_invariant=os.environ.get("VLLM_BATCH_INVARIANT", "0") == "1",
                 mode="external:dflash" if draft else "ar", simulated=False,
                 sampling=common["sampling_profiles"][profile], stop=common["stop"],
                 chat_template_kwargs=common["chat_template_kwargs"], transport=common["transport"],
