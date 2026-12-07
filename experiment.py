@@ -37,14 +37,19 @@ def hardware():
     budget = float(os.environ.get("SDTRY_GPU_FRACTION", "0.85"))
     if not 0 < budget < 1 or not torch.cuda.is_bf16_supported() or total < 22 * 2**30 or free < total * budget + 2**30:
         raise RuntimeError(f"需要 BF16 和充足显存，预算 {budget:.0%} 另加 1 GiB 余量；当前 {name}, {free/2**30:.1f}/{total/2**30:.1f} GiB")
-    if (torch.ones(2, device="cuda") + 1).sum().item() != 4:
-        raise RuntimeError("CUDA 算子自检失败")
+    left = torch.full((16, 16), 2, device="cuda", dtype=torch.bfloat16)
+    right = torch.full_like(left, 3)
+    if not ((left @ right) == 96).all().item():
+        raise RuntimeError("GPU BF16 矩阵乘法自检失败")
+    revision = os.environ["SDTRY_GIT"]
+    if os.environ["SDTRY_IMAGE"].startswith("native-"):
+        revision = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
     return dict(gpu=name, free_bytes=free, total_bytes=total, gpu_memory_utilization=budget,
                 visible_devices=os.environ.get("CUDA_VISIBLE_DEVICES"), torch=str(torch.__version__),
                 cuda=torch.version.cuda, driver=subprocess.check_output(
                     ["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader"], text=True).strip(),
                 engine=ENGINE, node=os.environ["SDTRY_HOST"], image=os.environ["SDTRY_IMAGE"],
-                git=os.environ["SDTRY_GIT"], protocol_revision=SD_SHA)
+                git=revision, protocol_revision=SD_SHA)
 
 
 @contextmanager
