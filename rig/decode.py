@@ -23,6 +23,17 @@ def lookup(prefix):
     return last
 
 
+def target_logits(model, sequence, cfg):
+    # Right-side positions are unreachable from the real prefix under causal attention.
+    # Keep identical GEMM shapes for single-token and block verification on BF16 CUDA.
+    width = cfg["forward_width"]
+    if len(sequence) > width:
+        raise ValueError(f"Prefix length {len(sequence)} exceeds the fixed forward width {width}")
+    padded = sequence + [0] * (width - len(sequence))
+    x = torch.tensor([padded], device="cuda")
+    return model(x, use_cache=False).logits[0, :len(sequence)]
+
+
 @torch.inference_mode()
 def decode(model, head, ids, arm, cfg, eos, sample, cap):
     start = time.perf_counter()
@@ -30,8 +41,7 @@ def decode(model, head, ids, arm, cfg, eos, sample, cap):
     tokens, times, rounds = [], [], []
 
     def forward(sequence):
-        x = torch.tensor([sequence], device="cuda")
-        return model(x, use_cache=False).logits[0]
+        return target_logits(model, sequence, cfg)
 
     def emit(token):
         tokens.append(token)

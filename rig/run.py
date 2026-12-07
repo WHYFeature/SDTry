@@ -17,7 +17,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 from binding.prepare import MODEL, SPEC, matches
 from corpus.build import build, digest
 from train.d0 import train_head
-from rig.decode import decode
+from rig.decode import decode, target_logits
 from ledger.rebuild import rebuild
 from analysis.report import report
 
@@ -97,6 +97,12 @@ def main():
         return len(rows)/(observed[-1]["end"]-observed[0]["arrived"])
     for arm in cfg["arms"]:
         episode("smoke", arm, corpus["smoke"])
+    smoke = [json.loads(line) for line in (root/"result.ndjson").read_text().splitlines()]
+    ar = {row["id"]:row["tokens"] for row in smoke if row["arm"] == "ar"}
+    for row in smoke:
+        expected = ar[row["id"]]
+        if row["tokens"] != expected:
+            raise ValueError(f"Greedy mismatch {row['arm']}/{row['id']}: {row['tokens']} vs {expected}")
     # Independently replay the trained draft's actual proposal prefixes, one target call per position.
     held_out = {row["id"]:row for row in corpus["smoke"][:3]}
     sim_rounds = sim_sent = sim_accepted = 0
@@ -110,7 +116,7 @@ def main():
                 prefix = held_out[row["id"]]["ids"] + row["tokens"][:offset]
                 accepted = 0
                 for proposal in turn["proposals"]:
-                    scores = model(torch.tensor([prefix], device="cuda"), use_cache=False).logits[0,-1]
+                    scores = target_logits(model, prefix, cfg)[-1]
                     if scores.argmax().item() != proposal:
                         break
                     accepted += 1
