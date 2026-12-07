@@ -1,1 +1,0 @@
-{"runs.0.client.goodput_req_s":0.3,"runs.0.client.success":4,"runs.0.client.timeout":1,"runs.0.client.ttft_p50_ms":125.0,"runs.0.client.ttft_p95_ms":443.75,"runs.0.server.acceptance_rate":"n/a","runs.0.server.gpu_peak_gib":null}
