@@ -8,6 +8,8 @@
 
 原生模式在本机生成 60 条短题（数学、代码、对话各 20 条）和两档库存计算任务，使用 `requests/generated.sha256` 校验。两档均为 8 条不同输入，保留 1024/256/并发 1、2048/1024/并发 8 两个负载格和全部冷暖重复。对比结果须注明输入来源为 `generated`。服务仅在回环端口 18031 监听，可用 `SDTRY_PORT` 覆盖。
 
+对显存达到 40 GiB 的卡，原生入口为两种方法各配置 6 GiB KV 缓存（`SDTRY_KV_BYTES`）。该设置避免共享机器上其他进程释放显存时干扰启动探测。首次运行会验证 BF16 矩阵乘法；同卡其他作业仍可能影响时延和吞吐。
+
 **Docker 运行（原主实验输入）**。默认入口 `bash run.sh` 在 Docker 可用时使用以下路径，否则选择原生运行。
 
 准备 Linux x86-64、空闲的 24 GB RTX 4090、Git、Docker Engine 和可用的 NVIDIA Container Toolkit。宿主驱动须能运行锁定的 vLLM 容器。首次运行需要访问 GitHub、Docker Hub、Hugging Face 及其权重下载服务，并有权读取主实验仓库。请为 Docker 镜像、两份模型和缓存预留数十 GB 磁盘空间。

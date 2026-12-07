@@ -61,6 +61,8 @@ def service(directory, model_paths, draft, warm):
             "--max-model-len", "4096", "--max-num-seqs", "8", "--gpu-memory-utilization", os.environ.get("SDTRY_GPU_FRACTION", "0.85"),
             "--enforce-eager", "--attention-backend", "FLASH_ATTN", "--generation-config", "vllm",
             "--enable-prefix-caching" if warm else "--no-enable-prefix-caching"]
+    if "SDTRY_KV_BYTES" in os.environ:
+        args.extend(["--kv-cache-memory-bytes", str(int(os.environ["SDTRY_KV_BYTES"]))])
     if draft:
         args.extend(["--speculative-config", json.dumps(dict(method="dflash", model=str(model_paths[1]),
                                                              num_speculative_tokens=K))])

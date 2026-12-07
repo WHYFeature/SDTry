@@ -9,7 +9,10 @@ export CUDA_CACHE_PATH="$cache/cuda" TORCHINDUCTOR_CACHE_DIR="$cache/torchinduct
 export UV_HTTP_TIMEOUT=180 PYTHONUNBUFFERED=1 PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
 export SDTRY_PORT=${SDTRY_PORT:-18031}
 gpu_mib=$(nvidia-smi -i "$CUDA_VISIBLE_DEVICES" --query-gpu=memory.total --format=csv,noheader,nounits)
-if (( gpu_mib >= 40000 )); then export SDTRY_GPU_FRACTION=${SDTRY_GPU_FRACTION:-0.45}; fi
+if (( gpu_mib >= 40000 )); then
+    export SDTRY_GPU_FRACTION=${SDTRY_GPU_FRACTION:-0.45}
+    export SDTRY_KV_BYTES=${SDTRY_KV_BYTES:-6442450944}
+fi
 mkdir -p "$TMPDIR" "$UV_PYTHON_BIN_DIR"
 uv="$cache/tools/bin/uv"
 if [[ ! -x "$uv" ]]; then
