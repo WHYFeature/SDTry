@@ -28,15 +28,26 @@ from assert_logs import check
 from reporting import rebuild
 
 
-def hardware():
+def available_memory():
     import torch
     if torch.cuda.device_count() != 1:
         raise RuntimeError("实验进程应只看到一张 GPU，请检查 GPU_ID 和 NVIDIA 运行环境")
     name = torch.cuda.get_device_name()
     free, total = torch.cuda.mem_get_info()
     budget = float(os.environ.get("SDTRY_GPU_FRACTION", "0.85"))
-    if not 0 < budget < 1 or not torch.cuda.is_bf16_supported() or total < 22 * 2**30 or free < total * budget + 2**30:
+    if not 0 < budget < 1 or not torch.cuda.is_bf16_supported() or total < 22 * 2**30:
         raise RuntimeError(f"需要 BF16 和充足显存，预算 {budget:.0%} 另加 1 GiB 余量；当前 {name}, {free/2**30:.1f}/{total/2**30:.1f} GiB")
+    if free < total * budget + 2**30:
+        print(f"等待 {name} 显存，当前 {free/2**30:.2f} GiB，需要 {(total*budget)/2**30+1:.2f} GiB", flush=True)
+        while free < total * budget + 2**30:
+            time.sleep(30)
+            free, total = torch.cuda.mem_get_info()
+    return name, free, total, budget
+
+
+def hardware():
+    import torch
+    name, free, total, budget = available_memory()
     left = torch.full((16, 16), 2, device="cuda", dtype=torch.bfloat16)
     right = torch.full_like(left, 3)
     if not ((left @ right) == 96).all().item():
@@ -54,6 +65,7 @@ def hardware():
 
 @contextmanager
 def service(directory, model_paths, draft, warm):
+    available_memory()
     histogram = directory / "rounds.bin"
     histogram.write_bytes(bytes(SIZE))
     args = ["vllm", "serve", str(model_paths[0]), "--served-model-name", TARGET, "--host", "127.0.0.1",
@@ -109,6 +121,7 @@ def manifest(draft, warm, profile, machine):
                 drafter=dict(repo_id=DRAFT, revision=DRAFT_SHA, k=K) if draft else None,
                 workload=os.environ.get("SDTRY_WORKLOAD", "main"), profile=profile,
                 batch_invariant=os.environ.get("VLLM_BATCH_INVARIANT", "0") == "1",
+                v2_model_runner=os.environ.get("VLLM_USE_V2_MODEL_RUNNER", "auto"),
                 mode="external:dflash" if draft else "ar", simulated=False,
                 sampling=common["sampling_profiles"][profile], stop=common["stop"],
                 chat_template_kwargs=common["chat_template_kwargs"], transport=common["transport"],

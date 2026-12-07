@@ -9,6 +9,7 @@ export CUDA_CACHE_PATH="$cache/cuda" TORCHINDUCTOR_CACHE_DIR="$cache/torchinduct
 export UV_HTTP_TIMEOUT=180 PYTHONUNBUFFERED=1 PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
 export SDTRY_PORT=${SDTRY_PORT:-18031}
 export VLLM_BATCH_INVARIANT=1
+export VLLM_USE_V2_MODEL_RUNNER=0
 gpu_mib=$(nvidia-smi -i "$CUDA_VISIBLE_DEVICES" --query-gpu=memory.total --format=csv,noheader,nounits)
 if (( gpu_mib >= 40000 )); then
     export SDTRY_GPU_FRACTION=${SDTRY_GPU_FRACTION:-0.45}
