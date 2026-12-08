@@ -1,0 +1,452 @@
+{
+  "matrix": [
+    {
+      "id": "matrix-0",
+      "length": 53,
+      "sha256": "2c5a8797534167902f47cb6ef2e810dcf6230e9f398a48fccf771eff72d79243",
+      "task": "math"
+    },
+    {
+      "id": "matrix-1",
+      "length": 49,
+      "sha256": "71c60bd8d6c6c8ec52fb4bc79200a9c7285d3aa7dd04ed6c31a196acab24b020",
+      "task": "code"
+    },
+    {
+      "id": "matrix-2",
+      "length": 45,
+      "sha256": "52d44df1b7818f176aab8679185b584759e37f4bb60257073558c75ee036645b",
+      "task": "chat"
+    },
+    {
+      "id": "matrix-3",
+      "length": 53,
+      "sha256": "21db91736b2df9c183f73f17986cb32dccbb997d3e499cd2b39c004875fa4209",
+      "task": "math"
+    },
+    {
+      "id": "matrix-4",
+      "length": 49,
+      "sha256": "fbf79a47f0e358f89ea01e532d12570e0ac19f72a65002362b368a5e2ee50778",
+      "task": "code"
+    },
+    {
+      "id": "matrix-5",
+      "length": 45,
+      "sha256": "e3252da035ed23e7c6f5e4ab8d10b5a733c32804f39a02750406ee84e8a24576",
+      "task": "chat"
+    }
+  ],
+  "smoke": [
+    {
+      "id": "smoke-0",
+      "length": 51,
+      "sha256": "3909f3d7c77fd8b84d11537bf11d45de78283c736e1de5361ed62af41b05f1bc",
+      "task": "math"
+    },
+    {
+      "id": "smoke-1",
+      "length": 48,
+      "sha256": "b3fe844bcf6316834ecbb0a662d74a381d5fa93672e1b368cabf5ea23844deaf",
+      "task": "code"
+    },
+    {
+      "id": "smoke-2",
+      "length": 44,
+      "sha256": "2209d5322f7ec911b63165392a2969fa1322e355fc03f3832fd0131b76106553",
+      "task": "chat"
+    },
+    {
+      "id": "smoke-3",
+      "length": 51,
+      "sha256": "f2d03829ab1886e05cf8c5acf6ae8404607d8aec50feec20e67799790a06809b",
+      "task": "math"
+    },
+    {
+      "id": "smoke-4",
+      "length": 48,
+      "sha256": "4f9e53992a141d92e74fa42405ad29fd50f89406372a537226c49b31960d0e59",
+      "task": "code"
+    },
+    {
+      "id": "smoke-5",
+      "length": 44,
+      "sha256": "582d0e71cb10eaa891c947a163ead5bb62e5645327d9b2ec92ec631d7540a537",
+      "task": "chat"
+    },
+    {
+      "id": "smoke-6",
+      "length": 51,
+      "sha256": "135369490a0ca82e3da739a2a7c1fae0c609a7a835153e1a4b22ac64b6112537",
+      "task": "math"
+    },
+    {
+      "id": "smoke-7",
+      "length": 48,
+      "sha256": "287f785eb186397e497a4eac97a71b6327490ecd7229657dee9c2e4d578fb267",
+      "task": "code"
+    },
+    {
+      "id": "smoke-8",
+      "length": 44,
+      "sha256": "497e900f56ec4351b8e719f4fdad8a904d2120a1046fce8d9c4b0ad024f6e6f4",
+      "task": "chat"
+    },
+    {
+      "id": "smoke-9",
+      "length": 51,
+      "sha256": "941ff78dd7263aa524b28a0a7d13bbe3726e7e0eefbeb9cc24748b54e5eb385d",
+      "task": "math"
+    },
+    {
+      "id": "smoke-10",
+      "length": 48,
+      "sha256": "7d832116cc107cbb5bb316f9e24743705d332bfaa4a314193b368a8a2b828655",
+      "task": "code"
+    },
+    {
+      "id": "smoke-11",
+      "length": 44,
+      "sha256": "41a7b6da849a68c3e1cb43980a7b0a09c63eb032a4bfece050f0789cd185c1a4",
+      "task": "chat"
+    },
+    {
+      "id": "smoke-12",
+      "length": 51,
+      "sha256": "e8d1b206fa195ffa0a2c01fa4980b0bd50d9dcdb661cbc55f82f9396cc555882",
+      "task": "math"
+    },
+    {
+      "id": "smoke-13",
+      "length": 48,
+      "sha256": "7a718eb086e885369a1ba85b9b84e02c29e071e5f5616bf7aaca3c68c86dfba6",
+      "task": "code"
+    },
+    {
+      "id": "smoke-14",
+      "length": 44,
+      "sha256": "a80184b795d27656f62f873d36bd15ef7fdae23389bd5c5dee842d162550a696",
+      "task": "chat"
+    },
+    {
+      "id": "smoke-15",
+      "length": 51,
+      "sha256": "1388bd0410d2a050b9bdc381125afd34da0d70db6a0aaa8dca9c60a5e9f18a53",
+      "task": "math"
+    },
+    {
+      "id": "smoke-16",
+      "length": 48,
+      "sha256": "7b4535dd8cd851cf873c10719739b095f96c91d9e965cc7b53d81e3f8d562841",
+      "task": "code"
+    },
+    {
+      "id": "smoke-17",
+      "length": 44,
+      "sha256": "c360d1eb39f4ed37b4db698e018851dad174d4439261ef4c2f44870fdee83882",
+      "task": "chat"
+    },
+    {
+      "id": "smoke-18",
+      "length": 51,
+      "sha256": "61f8e0a1903715e2f096aadb2494c105e918a6e571e9d1b3dff9223a09e60b20",
+      "task": "math"
+    },
+    {
+      "id": "smoke-19",
+      "length": 48,
+      "sha256": "cd79624247c28ce15267e481662f1a6ab42b8e5815e6ba27bd63792f3ce2cc1d",
+      "task": "code"
+    },
+    {
+      "id": "smoke-20",
+      "length": 44,
+      "sha256": "94de1ccd5700dfdfb3218deb627344f21c8b274a58e0e8534f1889a9433b829d",
+      "task": "chat"
+    },
+    {
+      "id": "smoke-21",
+      "length": 51,
+      "sha256": "b60c540f2caa870a098eed3a51381b4f197f310617036b213d998172ebdfd29d",
+      "task": "math"
+    },
+    {
+      "id": "smoke-22",
+      "length": 48,
+      "sha256": "4d23cd69b1b38f59e9b51eb88b4236ce39e9be32568f2511daa07cee285ec155",
+      "task": "code"
+    },
+    {
+      "id": "smoke-23",
+      "length": 44,
+      "sha256": "5c981df3af08274488f4c5b4e1e47f5c0de477e3b912148f4c08ca9e85725b76",
+      "task": "chat"
+    },
+    {
+      "id": "smoke-24",
+      "length": 51,
+      "sha256": "91e9874ce80c72f60fe17541cc0643a2005ec3ea35fea21fe68c1a04a2994850",
+      "task": "math"
+    },
+    {
+      "id": "smoke-25",
+      "length": 48,
+      "sha256": "b57b0bc5be9cca4472e192a56d96110c155bc213dde08fddef22109a3419dc47",
+      "task": "code"
+    },
+    {
+      "id": "smoke-26",
+      "length": 44,
+      "sha256": "00ff79151330df283ffff1bfd47b27dfe5fd1bca3bf0759097a0ff3e2dfdd185",
+      "task": "chat"
+    },
+    {
+      "id": "smoke-27",
+      "length": 51,
+      "sha256": "78ec36cb1375ed414844729c4d203e7495247030b0f1e6bf667a15ba161502af",
+      "task": "math"
+    },
+    {
+      "id": "smoke-28",
+      "length": 48,
+      "sha256": "d9c644cf9eabace2b767ee9bcaf468665aa7a20cf40321316e930784d4c8f6b7",
+      "task": "code"
+    },
+    {
+      "id": "smoke-29",
+      "length": 44,
+      "sha256": "520ee9316147e4469fb4984bd085cd0d23ecb87b0bbfcb888bfb450eb687151a",
+      "task": "chat"
+    },
+    {
+      "id": "smoke-30",
+      "length": 51,
+      "sha256": "93811ffbb531e213b1da7ddace0ffa69597e34ba9dcde3d48429d103a8c5d313",
+      "task": "math"
+    },
+    {
+      "id": "smoke-31",
+      "length": 48,
+      "sha256": "57ebca73e5060c94544308d943b490bfe0f774b95a4dbd1265eccb6a581ff983",
+      "task": "code"
+    },
+    {
+      "id": "smoke-32",
+      "length": 44,
+      "sha256": "cd3b951ae3229a947a5dd6a09d930ac5363176349343769317424bf18e12ecc1",
+      "task": "chat"
+    },
+    {
+      "id": "smoke-33",
+      "length": 51,
+      "sha256": "90181bcb061c6242f5be0a3173b768fec795d25cf4ba72a3c1aa36e6e5acdbd8",
+      "task": "math"
+    },
+    {
+      "id": "smoke-34",
+      "length": 48,
+      "sha256": "a061f036081f62d18202511c1d34df6da55543009b5a750efb8314885bdf0997",
+      "task": "code"
+    },
+    {
+      "id": "smoke-35",
+      "length": 44,
+      "sha256": "b8f30d6346fe91e68a3363f71ee826dcf24583e3f7c45e344740d5161159f19c",
+      "task": "chat"
+    },
+    {
+      "id": "smoke-36",
+      "length": 51,
+      "sha256": "9c94a40ddabc975019b0262df49f5a75c1bdd52f0c4bbadf7f43ba1f7907339d",
+      "task": "math"
+    },
+    {
+      "id": "smoke-37",
+      "length": 48,
+      "sha256": "5cb651d3bebd2dd51e5648b3c91707d387bfdc91f91fca54657d10e216667c32",
+      "task": "code"
+    },
+    {
+      "id": "smoke-38",
+      "length": 44,
+      "sha256": "d89be8e81d39387a7e2b4ad120379e24bb001326e8c0ed1917dc24fa2aa09f0c",
+      "task": "chat"
+    },
+    {
+      "id": "smoke-39",
+      "length": 51,
+      "sha256": "9a9a781ddb48757c20b91157d3759af014d247fd8c81f6e906fff08a80e41cbb",
+      "task": "math"
+    },
+    {
+      "id": "smoke-40",
+      "length": 48,
+      "sha256": "71bfdb13b29f8b9dc655877e5c9182265569a4937f801d068a9753efe25a2b73",
+      "task": "code"
+    },
+    {
+      "id": "smoke-41",
+      "length": 44,
+      "sha256": "f2b685a595c5af7f0497602deaa8ca3704231838648348492f1104ca7fb55244",
+      "task": "chat"
+    },
+    {
+      "id": "smoke-42",
+      "length": 51,
+      "sha256": "2335acb4515873e38a21392c243e5a80ae0a12c94561435b57ba78bcd2c17f61",
+      "task": "math"
+    },
+    {
+      "id": "smoke-43",
+      "length": 48,
+      "sha256": "fd05454c567b12f5ae49079a5d4fdebc4c07661993b642e5f849d5eb4b254cdb",
+      "task": "code"
+    },
+    {
+      "id": "smoke-44",
+      "length": 44,
+      "sha256": "9fb22decd413870617106db27e0c20fc9fa96bb9b389b352621d9c6f7533c555",
+      "task": "chat"
+    },
+    {
+      "id": "smoke-45",
+      "length": 51,
+      "sha256": "6bf680b2e35b89e564d23355fc6c1de90b8f64b578459c77c368569f702a513d",
+      "task": "math"
+    },
+    {
+      "id": "smoke-46",
+      "length": 48,
+      "sha256": "774ca1634ac0b8ea44d0dfedeaa318037678d7e082377b3242c6e9a0fef106df",
+      "task": "code"
+    },
+    {
+      "id": "smoke-47",
+      "length": 44,
+      "sha256": "5d70b4666ad904c6574472e8a2292d09a07dd4acd9781b9b199fac3d894b29ba",
+      "task": "chat"
+    },
+    {
+      "id": "smoke-48",
+      "length": 51,
+      "sha256": "4e37255ab1ad1505ae4dd355a2c1cb30ee9daef3b8761049b86684f56386e637",
+      "task": "math"
+    },
+    {
+      "id": "smoke-49",
+      "length": 48,
+      "sha256": "7dd14bb41e6ed3ecc46c2132eedcebe2be6c4311cbdaf2f382c973f29b1f12cb",
+      "task": "code"
+    },
+    {
+      "id": "smoke-50",
+      "length": 44,
+      "sha256": "287d5670f3fc42cf1aa3849a0e97a9aa0f20a1460b5e2cdb6810222a86372fe1",
+      "task": "chat"
+    },
+    {
+      "id": "smoke-51",
+      "length": 51,
+      "sha256": "61db80a92071db45544828b5b3afdba6990f98812c35654417e205a80eddfeff",
+      "task": "math"
+    },
+    {
+      "id": "smoke-52",
+      "length": 48,
+      "sha256": "dfa24bb08947f416184bb5fe620cb3cec55dea26ddfe84ca92b1dee2c25ed525",
+      "task": "code"
+    },
+    {
+      "id": "smoke-53",
+      "length": 44,
+      "sha256": "9338a46012c469938661643e29d8b654dc60d21abc3fcf3c5df0af99a2c79534",
+      "task": "chat"
+    },
+    {
+      "id": "smoke-54",
+      "length": 51,
+      "sha256": "afc40558b8e233f7604da00b4000721ff32a6c1f8d84acb55b0c98e304fc3e65",
+      "task": "math"
+    },
+    {
+      "id": "smoke-55",
+      "length": 48,
+      "sha256": "80d7868d90ea063072de4cc517fe9d0084af992387f37af32fcfd0034b6297b7",
+      "task": "code"
+    },
+    {
+      "id": "smoke-56",
+      "length": 44,
+      "sha256": "9bc94aeadd4801986f261e12954b81dc1648c3d8d97b48c3fd0c383c86bc2b2d",
+      "task": "chat"
+    },
+    {
+      "id": "smoke-57",
+      "length": 51,
+      "sha256": "f9d05c9ef13b0fe0fe7357823f3c517f61518f212c79e9b9a1ecb8e94b664362",
+      "task": "math"
+    },
+    {
+      "id": "smoke-58",
+      "length": 48,
+      "sha256": "e947811f5ec030b4b719792caff0c61d4713300263599058b286e1a7e7ee8f58",
+      "task": "code"
+    },
+    {
+      "id": "smoke-59",
+      "length": 44,
+      "sha256": "e684b031e9bc61acebf70e373bb61c0cfb05e24cb24e896e6de1907a2528b4b5",
+      "task": "chat"
+    }
+  ],
+  "train": [
+    {
+      "id": "train-0",
+      "length": 53,
+      "sha256": "ab6b490540c52c79af28f31cb5882e89b2eff18b097b161b74f06b6ef04fd5ba",
+      "task": "math"
+    },
+    {
+      "id": "train-1",
+      "length": 49,
+      "sha256": "313e6f57952703a5af16754e5ac3916763cf4fa8ec3ba1ba13ad8ffcbfbed7b1",
+      "task": "code"
+    },
+    {
+      "id": "train-2",
+      "length": 45,
+      "sha256": "9db84701bea62310fa00e7786b150505c555b118f830e161a2c5086bbe55403d",
+      "task": "chat"
+    },
+    {
+      "id": "train-3",
+      "length": 53,
+      "sha256": "454dff5f0d2a25c268ee098ebd04aa95b2a1d74992971eaa612701df7986569b",
+      "task": "math"
+    },
+    {
+      "id": "train-4",
+      "length": 49,
+      "sha256": "17873b6ccd4c3367119966b142c38b6fe1887d09335da226ae03f45f7bdd3009",
+      "task": "code"
+    },
+    {
+      "id": "train-5",
+      "length": 45,
+      "sha256": "0c26996b2605babced61cd35af2fc5b08e988aa72319e9b1bbd53e0b3198df8e",
+      "task": "chat"
+    },
+    {
+      "id": "train-6",
+      "length": 53,
+      "sha256": "0defa0abde6943cea4a904665c050d8a37030a15e8d7d425064d5367ed7b5afd",
+      "task": "math"
+    },
+    {
+      "id": "train-7",
+      "length": 49,
+      "sha256": "a2467285d63bfb3ca85d1ec018390ba2d212553ab8bc9cc67b4b7b14ace7773a",
+      "task": "code"
+    }
+  ]
+}

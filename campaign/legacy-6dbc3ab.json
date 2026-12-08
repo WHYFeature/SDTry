@@ -1,0 +1,33 @@
+{
+  "scope": {
+    "workload": "single short mixed math/code/chat cohort; C=1; eager in-process BF16",
+    "repeat_unit": "same_process",
+    "calibration": "Minimum observed closed-loop requests/s across arms and repeats; no ramp or saturation plateau. Open-loop fractions sample the lower-load curve.",
+    "smoke": "Greedy stops on EOS or the configured output cap; equivalence is limited to the observed prefix.",
+    "excluded": [
+      "72-cell and long-context matrix",
+      "multi-GPU and tensor parallelism",
+      "vLLM serving",
+      "full-scale training and production candidate selection",
+      "six-paper comparison matrix"
+    ]
+  },
+  "slo_ms": {
+    "interactive": {
+      "ttft": 500,
+      "tpot": 50
+    },
+    "batch": {
+      "ttft": 2000,
+      "tpot": 100
+    }
+  },
+  "statistics": {
+    "bootstrap_draws": 10000,
+    "confidence": 0.95,
+    "cv_limit": 0.1,
+    "min_repeats": 3,
+    "unstable_repeats": 5,
+    "speed_model_tolerance": 0.1
+  }
+}

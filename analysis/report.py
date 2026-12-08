@@ -1,93 +1,104 @@
 import json
+import math
 import sqlite3
-import statistics
 import sys
-from math import floor, ceil
 from collections import defaultdict
+from contextlib import closing
 from pathlib import Path
 
+from analysis.metrics import episode
+from analysis.stats import paired, estimates, decide
 
-def p95(values):
-    if not values:
-        return None
-    ordered = sorted(values)
-    position = (len(ordered)-1)*0.95
-    lo, hi = floor(position), ceil(position)
-    return ordered[lo] + (position-lo)*(ordered[hi]-ordered[lo])
+
+def coverage(groups, cfg, corpus):
+    expected = set()
+    arms = cfg["arms"]
+    rates = sorted({k[3] for k in groups if k[0]=="open" and k[3] is not None})
+    for arm in arms:
+        expected.add(("smoke",arm,0,None))
+        expected.update(("closed",arm,i,None) for i in range(cfg["repeats"]))
+        expected.update(("open",arm,0,rate) for rate in rates)
+    missing = sorted(expected - groups.keys())
+    unexpected = sorted(groups.keys()-expected)
+    valid, partial = [], []
+    for key,rows in groups.items():
+        split = "smoke" if key[0]=="smoke" else "matrix"
+        if key not in expected:
+            continue
+        if [r["id"] for r in rows] != [r["id"] for r in corpus[split]]:
+            partial.append(key)
+        else:
+            valid.append(episode(key,rows,cfg))
+    planned = len(arms)*(1+cfg["repeats"]+len(cfg["open_rate_fractions"]))
+    return valid,dict(expected=planned,valid=len(valid),missing=missing,unexpected=unexpected,
+                      partial=partial,common_rate_count=len(rates),expected_rate_count=len(cfg["open_rate_fractions"]))
+
+
+def rounded(value):
+    # Bound exported precision for byte-identical JSON across Python math implementations.
+    if isinstance(value,float):
+        return float(format(value,".12g"))
+    if isinstance(value,list):
+        return [rounded(v) for v in value]
+    if isinstance(value,dict):
+        return {k:rounded(v) for k,v in value.items()}
+    return value
 
 
 def report(db):
-    with sqlite3.connect(db) as con:
+    with closing(sqlite3.connect(db)) as con:
         data = dict(con.execute("select name, body from evidence"))
     spec = json.loads(data["spec.json"])
     cfg = spec["campaign"]
     corpus = json.loads(data["requests.json"])
     records = [json.loads(line) for line in data["result.ndjson"].splitlines()]
-    baseline = {r["id"]:r["tokens"] for r in records if r["arm"]=="ar" and r["phase"]=="smoke"}
     groups = defaultdict(list)
     for r in records:
-        groups[(r["phase"], r["arm"], r["rep"], r["rate"])].append(r)
-    groups_expected = len(cfg["arms"])*(1+cfg["repeats"]+len(cfg["open_rate_fractions"]))
-    if len(groups) != groups_expected:
-        raise ValueError("Missing episodes")
-    ref_rates = sorted({rate for phase,arm,rep,rate in groups if phase=="open"})
-    if len(ref_rates) != len(cfg["open_rate_fractions"]):
-        raise ValueError("Incomplete rate grid")
-    for arm in cfg["arms"]:
-        expected = [("smoke",arm,0,None)] + [("closed",arm,i,None) for i in range(cfg["repeats"])]
-        expected += [("open",arm,0,r) for r in ref_rates]
-        if any(key not in groups for key in expected):
-            raise ValueError(f"Incomplete pairing for {arm}")
-    episodes = []
-    for (phase, arm, rep, rate), rows in groups.items():
-        split = "smoke" if phase == "smoke" else "matrix"
-        if [r["id"] for r in rows] != [r["id"] for r in corpus[split]]:
-            raise ValueError("Request coverage mismatch")
-        verified = accepted = rounds = truncated = tokens = 0
-        ttft, tpot = [], []
-        good_interactive = good_batch = 0
-        for r in rows:
-            n = len(r["tokens"])
-            tokens += n
-            if phase == "smoke" and r["tokens"] != baseline[r["id"]]:
-                raise ValueError(f"Greedy mismatch {arm}/{r['id']}: {r['tokens']} vs {baseline[r['id']]}")
-            if phase != "smoke" and n != cfg["output_cap"]:
-                raise ValueError("Incomplete sampled output")
-            arrival = r["arrival_s"]
-            ttft.append(1000*(r["dispatch"]-r["arrived"]+arrival[0]))
-            if n>1:
-                tpot.append(1000*(arrival[-1]-arrival[0])/(n-1))
-                good_interactive += ttft[-1] <= 500 and tpot[-1] <= 50
-                good_batch += ttft[-1] <= 2000 and tpot[-1] <= 100
-            if arm == "ar":
-                if r["rounds"] is not None:
-                    raise ValueError("Unexpected AR counters")
-                continue
-            emitted = 1
-            for turn in r["rounds"]:
-                a,v,t = (turn[k] for k in ("accepted","verified","truncated"))
-                if not (0 <= a <= v <= cfg["block"] and 0 <= t <= a+1):
-                    raise ValueError("Invalid verification counters")
-                emitted += a+1-t
-                rounds += 1
-                accepted += a
-                verified += v
-                truncated += t
-            if emitted != n:
-                raise ValueError("Per-request counter residual")
-        window = rows[-1]["end"] - rows[0]["arrived"]
-        episodes.append(dict(phase=phase,arm=arm,repeat=rep,rate=rate,requests=len(rows),tokens=tokens,
-                             tokens_s=tokens/window,ttft_p50_ms=statistics.median(ttft),
-                             ttft_p95_ms=p95(ttft), tpot_p95_ms=p95(tpot),
-                             interactive_goodput=good_interactive/window, batch_goodput=good_batch/window,
-                             tpot_p50_ms=statistics.median(tpot) if tpot else None,
-                             peak_allocated_bytes=max(r["peak_allocated"] for r in rows),
-                             speculation=None if arm=="ar" else dict(rounds=rounds,verified=verified,accepted=accepted,
-                             truncated=truncated,residual=0,acceptance=accepted/verified if verified else None)))
-    return json.dumps(dict(commit=spec["git"],digests=json.loads(data["digests.json"]),training=json.loads(data["training.json"]),
-                      replay=json.loads(data["replay.json"]),greedy_prompts=len(baseline),requests=len(records),episodes=episodes,
-                      verdict="small rehearsal passed",winner="insufficient evidence"),sort_keys=True,indent=2)+"\n"
+        groups[r["phase"],r["arm"],r["rep"],r["rate"]].append(r)
+    episodes,grid = coverage(groups,cfg,corpus)
+    smoke = [r for r in records if r["phase"]=="smoke"]
+    ar = {r["id"]:r["tokens"] for r in smoke if r["arm"]=="ar"}
+    mismatches = []
+    for row in smoke:
+        observed = row["tokens"]
+        expected = ar.get(row["id"],[])
+        if observed != expected:
+            pos = next((i for i,(x,y) in enumerate(zip(observed,expected)) if x!=y),min(len(observed),len(expected)))
+            mismatches.append(dict(id=row["id"],arm=row["arm"],position=pos,
+                                   actual=next(iter(observed[pos:]),None),ar=next(iter(expected[pos:]),None)))
+    replay = json.loads(data["replay.json"])
+    replay_rows = [r for r in smoke if r["arm"]=="trained" and r["id"] in replay["requests"]]
+    replay_turns = [t for r in replay_rows for t in r["rounds"]]
+    training = json.loads(data["training.json"])
+    checks = dict(coverage=(grid["valid"]==grid["expected"] and not any(grid[k] for k in ("missing","partial","unexpected"))
+                            and grid["common_rate_count"]==grid["expected_rate_count"]),
+                  greedy=bool(ar) and not mismatches,
+                  training=math.isfinite(training["last_sample_kl"]) and 0<training["grad_norm"]<math.inf,
+                  replay=(bool(replay_turns) and len(replay_rows)==len(replay["requests"])
+                          and replay["rounds"]==len(replay_turns) and all(
+                              sum(t[k] for t in replay_turns)==replay[k] for k in ("accepted","verified"))))
+    pairs = paired(episodes,cfg)
+    absolute,effects = estimates(episodes,pairs,cfg)
+    complete = all(checks.values())
+    winner,decision = decide(complete,episodes,pairs,effects,absolute,cfg)
+    closed = [e for e in episodes if e["phase"]=="closed"]
+    lower_rate = min((e["tokens_s"]/cfg["output_cap"] for e in closed),default=None)
+    result = dict(schema_version=2,commit=spec["git"], scope=spec["scope"],slo_ms=cfg["slo_ms"],
+                  protocol_annotation="retrospective" if spec["historical_protocol_annotation"] else "campaign",
+                  evidence=dict(path="../../evidence/"+spec["run_id"],members=json.loads(data["digests.json"])),
+                  digests=spec["source_digests"],training=training,replay=replay,checks=checks,coverage=grid,
+                  greedy_prompts=len(ar),smoke_output_cap=cfg["output_cap"],greedy_mismatches=mismatches,
+                  ar_smoke_at_cap=sum(len(v)==cfg["output_cap"] for v in ar.values()),
+                  requests=len(records),episodes=episodes,closed_repeat_summaries=absolute,
+                  closed_paired_summaries=effects,paired_comparisons=pairs,
+                  lower_load_grid=dict(reference_req_s=lower_rate,fractions=cfg["open_rate_fractions"],
+                                       observed_req_s=sorted({e["rate"] for e in episodes if e["phase"]=="open"})),
+                  statistics=dict(**cfg["statistics"],seed=cfg["seed"],unit=cfg["scope"]["repeat_unit"],
+                                  bootstrap="percentile CI for median; resample paired repeat effects",
+                                  holm="one-sided exact paired sign tests over all arm x endpoint comparisons"),
+                  decision=decision,verdict="small rehearsal passed" if complete else "incomplete",winner=winner)
+    return json.dumps(rounded(result),sort_keys=True,indent=2,allow_nan=False)+"\n"
 
 
 if __name__ == "__main__":
-    sys.stdout.write(report(Path(sys.argv[1])))
+    sys.stdout.buffer.write(report(Path(sys.argv[1])).encode())

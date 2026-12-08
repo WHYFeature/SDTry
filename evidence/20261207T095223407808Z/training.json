@@ -1,0 +1,56 @@
+{
+  "last_sample_kl": 10.933988571166992,
+  "grad_norm": 4.631241798400879,
+  "tokens": 396,
+  "bytes_per_token": 2329.318181818182,
+  "feature_shapes": [
+    [
+      1,
+      53,
+      576
+    ],
+    [
+      1,
+      49,
+      576
+    ],
+    [
+      1,
+      45,
+      576
+    ],
+    [
+      1,
+      53,
+      576
+    ],
+    [
+      1,
+      49,
+      576
+    ],
+    [
+      1,
+      45,
+      576
+    ],
+    [
+      1,
+      53,
+      576
+    ],
+    [
+      1,
+      49,
+      576
+    ]
+  ],
+  "feature_dtype": "torch.bfloat16",
+  "layers": [
+    "input_embedding",
+    "final_norm"
+  ],
+  "position": "chat template tokens, same position",
+  "features_sha256": "736d16ba48375ad48f3c1edcfa8c8963e2be8bc4df5c8ececd93315abaf186dd",
+  "checkpoint_sha256": "7724cb58484eb399d059a22901c1bd00beff4225e66a20ed765cdeb6d67c47ec"
+}

@@ -18,8 +18,7 @@ from binding.prepare import MODEL, SPEC, matches
 from corpus.build import build, digest
 from train.d0 import train_head
 from rig.decode import decode, target_logits
-from ledger.rebuild import rebuild
-from analysis.report import report
+from ledger.publish import publish
 
 
 def save(path, data):
@@ -41,7 +40,7 @@ def main():
     if not all(matches(MODEL / n, h) for n, h in SPEC["files"].items()):
         raise ValueError("Model binding failed")
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-    root = Path("evidence") / run_id
+    root = Path(".cache/raw-evidence") / run_id
     root.mkdir(parents=True)
     work = Path(".cache/train") / run_id
     work.mkdir(parents=True)
@@ -58,7 +57,7 @@ def main():
         if digest(tok.encode(template, add_special_tokens=False)) != row["sha256"]:
             raise ValueError("Tokenizer round trip failed")
     save(root / "requests.json", corpus)
-    save(root / "spec.json", dict(campaign=cfg, model=SPEC, git=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),
+    save(root / "spec.json", dict(campaign=cfg, scope=cfg["scope"], model=SPEC, git=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),
          packages=subprocess.check_output([sys.executable,"-m","pip","freeze"],text=True).splitlines(),
          torch=str(torch.__version__), cuda=torch.version.cuda, transformers=transformers.__version__, python=sys.version,
          kernel=platform.release(), gpu=torch.cuda.get_device_name(), device=os.environ["CUDA_VISIBLE_DEVICES"],
@@ -88,7 +87,7 @@ def main():
                 dispatch = time.perf_counter()-start
                 result = decode(model, head, row["ids"], arm, cfg, tok.eos_token_id, phase != "smoke", cfg["output_cap"])
                 end = time.perf_counter()-start
-                rec = dict(phase=phase, arm=arm, id=row["id"], rep=rep, rate=rate, arrived=arrived,
+                rec = dict(phase=phase, arm=arm, sitting=run_id, id=row["id"], rep=rep, rate=rate, arrived=arrived,
                            dispatch=dispatch, end=end, peak_allocated=torch.cuda.max_memory_allocated(), **result)
                 f.write(json.dumps(rec) + "\n")
                 observed.append(rec)
@@ -102,6 +101,9 @@ def main():
     for row in smoke:
         expected = ar[row["id"]]
         if row["tokens"] != expected:
+            save(root/"replay.json",dict(requests=[],rounds=0,verified=0,accepted=0))
+            save(root/"digests.json",{p.name:sha(p) for p in sorted(root.iterdir())})
+            publish(root,Path("evidence"),Path("reports"))
             raise ValueError(f"Greedy mismatch {row['arm']}/{row['id']}: {row['tokens']} vs {expected}")
     # Independently replay the trained draft's actual proposal prefixes, one target call per position.
     held_out = {row["id"]:row for row in corpus["smoke"][:3]}
@@ -130,24 +132,17 @@ def main():
     if not sim_rounds:
         raise ValueError("No held-out verification rounds")
     save(root/"replay.json", dict(requests=list(held_out), rounds=sim_rounds, verified=sim_sent, accepted=sim_accepted))
-    calibrated = []
+    closed_request_rates = []
     for rep in range(cfg["repeats"]):
         for arm in cfg["arms"][::1 if rep%2 == 0 else -1]:
-            calibrated.append(episode("closed", arm, corpus["matrix"], rep))
+            closed_request_rates.append(episode("closed", arm, corpus["matrix"], rep))
     for fraction in cfg["open_rate_fractions"]:
-        rate = min(calibrated) * fraction
+        rate = min(closed_request_rates) * fraction
         for arm in cfg["arms"]:
             episode("open", arm, corpus["matrix"], rate=rate)
     save(root/"digests.json", {p.name:sha(p) for p in sorted(root.iterdir())})
-    out = Path("reports") / run_id
-    out.mkdir(parents=True)
-    for _ in range(2):
-        rebuild(root, out/"ledger.sqlite")
-        current = report(out/"ledger.sqlite")
-        if (out/"report.json").exists() and (out/"report.json").read_text() != current:
-            raise RuntimeError("Report failed byte-for-byte rebuild")
-        (out/"report.json").write_text(current)
-    print(out/"report.json", flush=True)
+    publish(root,Path("evidence"),Path("reports"))
+    print(Path("reports")/run_id/"report.json", flush=True)
 
 
 if __name__ == "__main__":

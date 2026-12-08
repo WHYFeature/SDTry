@@ -1,0 +1,107 @@
+{
+  "campaign": {
+    "arms": [
+      "ar",
+      "lookup",
+      "trained"
+    ],
+    "attention": "eager",
+    "block": 3,
+    "concurrency": 1,
+    "device": "cuda:0",
+    "dtype": "bfloat16",
+    "forward_width": 128,
+    "learning_rate": 0.002,
+    "open_rate_fractions": [
+      0.25,
+      0.75
+    ],
+    "output_cap": 16,
+    "prompts_per_task": 2,
+    "repeats": 3,
+    "scope": {
+      "calibration": "Minimum observed closed-loop requests/s across arms and repeats; no ramp or saturation plateau. Open-loop fractions sample the lower-load curve.",
+      "excluded": [
+        "72-cell and long-context matrix",
+        "multi-GPU and tensor parallelism",
+        "vLLM serving",
+        "full-scale training and production candidate selection",
+        "six-paper comparison matrix"
+      ],
+      "repeat_unit": "same_process",
+      "smoke": "Greedy stops on EOS or the configured output cap; equivalence is limited to the observed prefix.",
+      "workload": "single short mixed math/code/chat cohort; C=1; eager in-process BF16"
+    },
+    "seed": 42,
+    "slo_ms": {
+      "batch": {
+        "tpot": 100,
+        "ttft": 2000
+      },
+      "interactive": {
+        "tpot": 50,
+        "ttft": 500
+      }
+    },
+    "smoke_per_task": 20,
+    "statistics": {
+      "bootstrap_draws": 10000,
+      "confidence": 0.95,
+      "cv_limit": 0.1,
+      "min_repeats": 3,
+      "speed_model_tolerance": 0.1,
+      "unstable_repeats": 5
+    },
+    "tasks": [
+      "math",
+      "code",
+      "chat"
+    ],
+    "temperature": 1,
+    "top_p": 0.95,
+    "tp": 1,
+    "training_examples": 8,
+    "use_cache": false
+  },
+  "cuda": "12.4",
+  "evidence_format": 2,
+  "git": "6dbc3ab4b993ba1a2647a63877a45bf106f42cbf",
+  "gpu": "NVIDIA L40",
+  "historical_protocol_annotation": true,
+  "kernel": "5.15.0-174-generic",
+  "model": {
+    "files": {
+      "config.json": "36293b6099200eb8aeb55ae2c01bca2ba46d80d0",
+      "model.safetensors": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+      "special_tokens_map.json": "44719d2e365acac0637fd25a3acf46494ca45940",
+      "tokenizer.json": "f922b1797f0c88e71addc8393787831f2477a4bd",
+      "tokenizer_config.json": "8c7b22013909450429303ed10be4398bd63f5457"
+    },
+    "repo": "HuggingFaceTB/SmolLM2-135M-Instruct",
+    "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  },
+  "python": "3.10.20 (main, Mar 11 2026, 17:46:40) [GCC 14.3.0]",
+  "run_id": "20261207T095613273831Z",
+  "scope": {
+    "calibration": "Minimum observed closed-loop requests/s across arms and repeats; no ramp or saturation plateau. Open-loop fractions sample the lower-load curve.",
+    "excluded": [
+      "72-cell and long-context matrix",
+      "multi-GPU and tensor parallelism",
+      "vLLM serving",
+      "full-scale training and production candidate selection",
+      "six-paper comparison matrix"
+    ],
+    "repeat_unit": "same_process",
+    "smoke": "Greedy stops on EOS or the configured output cap; equivalence is limited to the observed prefix.",
+    "workload": "single short mixed math/code/chat cohort; C=1; eager in-process BF16"
+  },
+  "source_digests": {
+    "replay.json": "6a41f53152e5ea1dceab240720b1a8f91373a28df46d250a078119907847315a",
+    "requests.json": "e057fef5dfb3717be5b02dd2982ee9df729602f3249e82ab40ee6949de1a662c",
+    "result.ndjson": "81803bcd8a505c9628a7eed635cf8af87ce215f9ae6270a8f67fbfee3ffcb0c4",
+    "spec.json": "553bf81f5a3c512ba7b7af01b79fdbf5f7f985c4d9acd12d82e02e4a46664df1",
+    "training.json": "a8f1de75b30fcb4e2463ed9c7a0b991e317027fd3e8f461fef6540e668347893"
+  },
+  "torch": "2.5.1+cu124",
+  "transformers": "4.46.3"
+}

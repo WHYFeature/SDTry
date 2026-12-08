@@ -14,11 +14,12 @@
 !rig/*.py
 !ledger/*.py
 !analysis/*.py
+!tests/*.py
+!/evidence/**
+!/reports/**
 .cache/
 .venv*/
 __pycache__/
-evidence/
-reports/
 data/
 models/
 datasets/
@@ -32,6 +33,7 @@ results/
 *.parquet
 *.jsonl
 *.ndjson
+!/evidence/**/*.ndjson
 *.sqlite*
 *.pem
 *.key

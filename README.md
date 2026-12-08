@@ -28,16 +28,17 @@ HF_ENDPOINT=https://modelscope.cn/models SDTRY_MIRROR_REVISION=master \
 | train | 冻结基座，导出 8 个短样本的嵌入与最终隐藏状态，用教师完整分布训练投影一步，校验梯度和 checkpoint 重载 |
 | rig | 同进程 CUDA 参考实现，逐请求记录输出 token、到达时刻、草稿及验证轮计数 |
 | ledger、analysis | SHA-256 校验、SQLite 台账重建、从台账生成报告 |
-| .cache、evidence、reports | 远端生成的权重、环境、训练文件、原始证据和报告，全部由 Git 忽略 |
+| evidence、reports | 按 UTC 运行编号在 GitHub main 发布。证据包含运行规格、请求索引、逐请求输出与到达时间、逐轮提议与计时、训练与重放检查及 SHA-256 清单 |
+| .cache | 保留模型、训练数据、checkpoint 和服务器原始快照。公开请求索引保留任务、长度、ID 和 token 哈希；提示正文和训练张量留在服务器 |
 
 贪心阶段每臂 60 个提示，要求三个臂全序列相同。选取 3 条留出提示，独立逐位置重放训练头的实际提议，复核块验证的接受数。采样阶段使用相同的温度、top-p 和固定 16-token 输出，按点质量草稿的拒绝采样算法处理被拒提议。闭环三次交替执行，再以闭环实测速率最小值的 25%、75% 为公共速率独立产生开环到达事件。每轮排除预热。开环 TTFT 从生产线程实际入队算起，包含排队时间。每条投机请求均检查预填首 token、接受数、轮数和末轮截断是否对账。
 
-每次运行使用独立 UTC 编号。出现校验失败时进程返回非零，现场保存在对应 evidence 目录。通过后入口两次重建台账并逐字节比较报告。可单独执行：
+克隆仓库后，使用 Python 3.10 或更新版本的标准库即可在 CPU 上复算。以下示例从逐请求证据重建 SQLite，再逐字节核对报告：
 
 ```bash
-run_id=<替换为输出中的运行编号>
-.cache/venv/bin/python -m ledger.rebuild "evidence/$run_id" "reports/$run_id/ledger.sqlite"
-.cache/venv/bin/python -m analysis.report "reports/$run_id/ledger.sqlite" | cmp - "reports/$run_id/report.json"
+run_id=20261207T095613273831Z
+python -m ledger.rebuild "evidence/$run_id" "reports/$run_id/ledger.sqlite"
+python -m analysis.report "reports/$run_id/ledger.sqlite" | cmp - "reports/$run_id/report.json"
 ```
 
 ## 通过 main 部署和回传
@@ -49,9 +50,10 @@ run_id=<替换为输出中的运行编号>
 ```bash
 git switch main
 git pull --ff-only origin main
-report="reports/${run_id:?请设置运行编号}/report.json"
-git add -f -- "$report"
-git commit --only -m "Publish validated report $run_id" -- "$report"
+evidence="evidence/${run_id:?请设置运行编号}"
+report="reports/$run_id/report.json"
+git add -- "$evidence" "$report"
+git commit --only -m "Publish evidence and report for $run_id" -- "$evidence" "$report"
 ```
 
 服务器有 GitHub 写权限时，执行 `git push origin main`，再在本地执行 `git pull --ff-only origin main`。当前实验服务器通过本地已有的 GitHub 写权限回传。将 `SDTRY_SERVER_GIT_URL` 设为实验服务器仓库的 SSH URL，然后在本地执行：
@@ -63,7 +65,15 @@ git pull --ff-only "$SDTRY_SERVER_GIT_URL" main
 git push origin main
 ```
 
-回传后，服务器再执行 `git pull --ff-only origin main`。核对本地和服务器的 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/main` 的提交号。原始请求、证据、权重和日志继续由 Git 忽略。已发布的[单卡验证报告](reports/20261207T095613273831Z/report.json)记录了运行版本和证据摘要。
+回传后，服务器再执行 `git pull --ff-only origin main`。核对本地和服务器的 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/main` 的提交号。两份历史报告分别记录了[贪心失败](reports/20261207T095223407808Z/report.json)和[固定宽度复验](reports/20261207T095613273831Z/report.json)。历史运行的 SLO 取自当时实现；新补充的统计规则和范围说明在历史报告中标为回顾性注释。
+
+## 报告口径
+
+每段投机计数给出 accepted/rounds、各位置的送验数、条件分母和条件接受率。单 token 请求的 TPOT 为空。TPOT 漂移对每条请求的 token 序号与到达时刻做线性回归，另按相邻 token 间隔的中点分成前 25%、中 50%、后 25%，最后按请求取中位数。闭环速度模型使用配对 AR 去掉首 token 后的总时间除以步数作为 T，草稿与验证的每轮平均耗时作为 D 和 E。相对实测吞吐倍率偏差超过 10% 时标为存疑。
+
+闭环先按重复号与 AR 配对，再估计吞吐倍率和 TPOT 降幅。报告给出中位数、四分位数、IQR、10,000 次重复级 bootstrap 的 95% 区间和 CV 标记。开环按相同到达速率配对。实验完成度由覆盖、贪心、训练和重放检查决定；候选裁决另外检查独立场数、稳定性、速度模型以及两个主端点的 Holm 校正单侧符号检验。同进程的三次重复只支持描述本次波动。多候选同时达标时报告入围名单，正式多锚点排序留给完整战役。
+
+当前开环参考速率取闭环观测到的最低请求速率，25% 和 75% 两个点刻画低负载响应；未测饱和平台。贪心在 EOS 或 16-token 上限停止。报告记录基线触及上限的请求数，正确性覆盖限于实测前缀。
 
 ## 解释范围
 
